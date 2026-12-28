@@ -1,11 +1,18 @@
+import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { testimonials } from '../testimonials.js';
+import { track } from '../track.js';
+import TrackedVideo from '../components/TrackedVideo.jsx';
 
 const CHECK = '✓';
 
 export default function TestimonialDetail() {
   const { slug } = useParams();
   const t = testimonials.find((t) => t.slug === slug);
+
+  useEffect(() => {
+    if (t) track('detail_view', 'detail', t);
+  }, [t]);
 
   if (!t) {
     return (
@@ -52,13 +59,7 @@ export default function TestimonialDetail() {
           background: '#111', border: '2px solid #222', borderRadius: '0.5rem', overflow: 'hidden',
           marginBottom: '2.5rem',
         }}>
-          <iframe
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
-            src={`https://www.youtube.com/embed/${t.videoId}`}
-            title={`Отзив от ${t.name}`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
+          <TrackedVideo slug={t.slug} name={t.name} videoId={t.videoId} page="detail" title={`Отзив от ${t.name}`} />
         </div>
 
         {/* Client info */}

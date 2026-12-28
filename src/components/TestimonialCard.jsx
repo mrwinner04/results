@@ -1,8 +1,27 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { track } from '../track.js';
+import TrackedVideo from './TrackedVideo.jsx';
 
 export default function TestimonialCard({ slug, videoId, name, company }) {
+  const cardRef = useRef(null);
+
+  // Count the card as seen once, when half of it is on screen
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      track('card_view', 'home', { slug, name });
+    }, { threshold: 0.5 });
+    observer.observe(cardRef.current);
+    return () => observer.disconnect();
+  }, [slug, name]);
+
+  const trackClick = () => track('card_click', 'home', { slug, name });
+
   return (
     <div
+      ref={cardRef}
       style={{
         background: '#0a0a0a',
         border: '2px solid #222',
@@ -17,13 +36,7 @@ export default function TestimonialCard({ slug, videoId, name, company }) {
     >
       {/* 16:9 YouTube embed */}
       <div style={{ position: 'relative', paddingTop: '56.25%', background: '#111' }}>
-        <iframe
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
-          src={`https://www.youtube.com/embed/${videoId}`}
-          title={`${name} testimonial`}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        />
+        <TrackedVideo slug={slug} name={name} videoId={videoId} page="home" title={`${name} testimonial`} />
       </div>
 
       {/* Info + button */}
@@ -56,6 +69,8 @@ export default function TestimonialCard({ slug, videoId, name, company }) {
 
         <Link
           to={`/testimonial/${slug}`}
+          onClick={trackClick}
+          onAuxClick={e => { if (e.button === 1) trackClick(); }}
           style={{
             flexShrink: 0,
             fontFamily: 'Montserrat, Arial, sans-serif',

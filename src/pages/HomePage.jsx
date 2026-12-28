@@ -1,7 +1,11 @@
+import { useEffect } from 'react';
 import { testimonials } from '../testimonials.js';
 import TestimonialCard from '../components/TestimonialCard.jsx';
+import { track } from '../track.js';
 
 export default function HomePage() {
+  useEffect(() => { track('page_view', 'home'); }, []);
+
   return (
     <div style={{ minHeight: '100vh', background: '#000' }}>
       <header style={{
